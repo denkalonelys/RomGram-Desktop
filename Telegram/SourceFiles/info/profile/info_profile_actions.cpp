@@ -1284,6 +1284,7 @@ private:
 	void addAffiliateProgram(not_null<UserData*> user);
 	void addBalanceActions(not_null<UserData*> user);
 	void addInviteToGroupAction(not_null<UserData*> user);
+	void addSendStarsAction(not_null<UserData*> user);
 	void addShareContactAction(not_null<UserData*> user);
 	void addEditContactAction(not_null<UserData*> user);
 	void addDeleteContactAction(not_null<UserData*> user);
@@ -2612,6 +2613,19 @@ void ActionsFiller::addInviteToGroupAction(not_null<UserData*> user) {
 	about->finishAnimating();
 }
 
+void ActionsFiller::addSendStarsAction(not_null<UserData*> user) {
+	if (user->isSelf() || user->isBot() || user->isSupport() || user->isVerifyCodes()) {
+		return;
+	}
+	const auto controller = _controller->parentController();
+	AddActionButton(
+		_wrap,
+		rpl::single(QString::fromUtf8("\xd0\x9f\xd0\xbe\xd0\xb4\xd0\xb0\xd1\x80\xd0\xb8\xd1\x82\xd1\x8c \xd0\xb7\xd0\xb2\xd1\x91\xd0\xb7\xd0\xb4\xd1\x8b")),
+		rpl::single(true),
+		[=] { Ui::ShowStarGiftBox(controller, user); },
+		&st::infoIconGift);
+}
+
 void ActionsFiller::addShareContactAction(not_null<UserData*> user) {
 	const auto controller = _controller->parentController();
 	AddActionButton(
@@ -2875,6 +2889,7 @@ void ActionsFiller::fillUserActions(not_null<UserData*> user) {
 		addBalanceActions(user);
 		addInviteToGroupAction(user);
 	}
+	addSendStarsAction(user);
 	addShareContactAction(user);
 	if (!user->isSelf()) {
 		addEditContactAction(user);
